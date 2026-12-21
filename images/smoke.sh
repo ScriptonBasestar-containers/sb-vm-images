@@ -6,8 +6,6 @@ cd "$(dirname "$0")"
 arch=${1:?Supply arm64 or amd64}
 temp=$(mktemp -d .work/probe.XXXXXXXX)
 pid=
-# Called by the EXIT trap on success and on failed SSH probes.
-# shellcheck disable=SC2329
 cleanup() {
   if [[ -n $pid ]]; then
     if kill -0 "$pid" 2>/dev/null; then kill -TERM "$pid" || :; fi
@@ -37,6 +35,8 @@ for ((i=0; i<120; i++)); do
 GUEST
     wait "$pid"
     pid=
+    cleanup
+    trap - EXIT
     (cd "out/$arch" && shasum -a 256 -c SHA256SUMS)
     exit 0
   fi
