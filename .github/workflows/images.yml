@@ -1,0 +1,39 @@
+name: VM images
+on:
+  push:
+    paths: ['images/**', '.github/workflows/images.yml']
+  pull_request:
+    paths: ['images/**', '.github/workflows/images.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-system-arm qemu-efi-aarch64 qemu-utils genisoimage shellcheck
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://releases.hashicorp.com/packer/1.16.3/packer_1.16.3_linux_amd64.zip
+          echo '9d625866a239583652e6ea210234abfd6416a27459cd482e5a03a845b9726d6c  packer_1.16.3_linux_amd64.zip' | sha256sum -c -
+          unzip packer_1.16.3_linux_amd64.zip packer
+          echo "PACKER=$RUNNER_TEMP/packer" >> "$GITHUB_ENV"
+      - name: Validate both architectures
+        run: |
+          shellcheck images/*.sh
+          "$PACKER" fmt -check images/linux.pkr.hcl
+          bash images/build.sh validate amd64
+          bash images/build.sh validate arm64
+      - name: Build and boot an independent amd64 guest
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          bash images/build.sh build amd64
+          bash images/smoke.sh amd64

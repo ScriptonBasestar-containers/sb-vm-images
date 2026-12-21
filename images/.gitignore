@@ -1,0 +1,11 @@
+/.work/
+/out/
+/packer_cache/
+*.auto.pkrvars.*
+*.log
+*.iso
+*.qcow2
+*.vmdk
+*.ova
+*.vdi
+*.fd

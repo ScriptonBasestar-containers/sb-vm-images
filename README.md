@@ -1,5 +1,8 @@
-sb-vagrant
-==========
+# sb-vm-images
+
+Packer로 Linux VM 이미지를 빌드하고 QEMU·Lima·VirtualBox에서 검증합니다. Windows는 공식 설치 매체를 직접 준비합니다. 사용법과 지원 범위는 [`images/README.md`](images/README.md)에서 확인하세요.
+
+## 기존 Vagrant 예제
 
 용도
 ---
@@ -24,7 +27,7 @@ sb-vagrant
 
 ### 이미지가 없을 때
 
-packer 활용 <https://github.com/ScriptonBasestar-devops/packer-boxes>
+packer 활용 [VM 이미지 빌드와 실행](images/README.md)
 
 ### network
 
